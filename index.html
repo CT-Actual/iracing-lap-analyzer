@@ -1,0 +1,222 @@
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot; class=&quot;light&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;iRacing Lap Analyzer - BMW M4 GT3&lt;/title&gt;
+    &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+    &lt;script&gt;
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'bmw-blue': '#005566',
+                        'bmw-red': '#E4002B',
+                    }
+                }
+            }
+        }
+    &lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/chart.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body class=&quot;bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300&quot;&gt;
+    &lt;div class=&quot;container mx-auto px-4 py-8 max-w-7xl&quot;&gt;
+        &lt;div class=&quot;flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4&quot;&gt;
+            &lt;h1 class=&quot;text-3xl md:text-4xl font-bold bg-gradient-to-r from-bmw-blue to-bmw-red bg-clip-text text-transparent&quot;&gt;
+                iRacing Lap Analyzer
+            &lt;/h1&gt;
+            &lt;div class=&quot;flex gap-2&quot;&gt;
+                &lt;button id=&quot;darkToggle&quot; class=&quot;px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-200 flex items-center gap-2&quot;&gt;
+                    &lt;span class=&quot;i-sun&quot; id=&quot;sunIcon&quot;&gt;☀️&lt;/span&gt;
+                    Dark Mode
+                &lt;/button&gt;
+                &lt;button id=&quot;loadPreset&quot; class=&quot;px-4 py-2 bg-bmw-blue text-white rounded-lg hover:bg-opacity-90 transition-all duration-200&quot;&gt;
+                    Load BMW M4 Preset
+                &lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div id=&quot;chartsGrid&quot; class=&quot;grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8&quot;&gt;
+            &lt;!-- Lap Times Chart --&gt;
+            &lt;div class=&quot;bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300&quot;&gt;
+                &lt;h2 class=&quot;text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200&quot;&gt;Lap Times (Spa-Francorchamps)&lt;/h2&gt;
+                &lt;canvas id=&quot;lapChart&quot;&gt;&lt;/canvas&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Speed Telemetry --&gt;
+            &lt;div class=&quot;bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300&quot;&gt;
+                &lt;h2 class=&quot;text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200&quot;&gt;Speed (km/h)&lt;/h2&gt;
+                &lt;canvas id=&quot;speedChart&quot;&gt;&lt;/canvas&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Throttle/Brake --&gt;
+            &lt;div class=&quot;bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 xl:col-span-2 lg:col-span-1&quot;&gt;
+                &lt;h2 class=&quot;text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200&quot;&gt;Throttle (green) / Brake (red)&lt;/h2&gt;
+                &lt;canvas id=&quot;telemetryChart&quot;&gt;&lt;/canvas&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+            Preset: BMW M4 GT3 | Track: Spa | Laps: 1:30.050 best | Data simulated for demo.
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;script&gt;
+        // Sample BMW M4 GT3 data (Spa ~7km lap, 700 points for smooth graphs)
+        let lapData = [];
+        let telemetryData = [];
+
+        function generateBMW4Data() {
+            const numPoints = 700;
+            const lapDistance = Array.from({length: numPoints}, (_, i) =&gt; (i / numPoints) * 7000); // 0 to 7000m
+            const speed = lapDistance.map(d =&gt; {
+                // Simulate speed profile: accel, corners, etc.
+                const progress = d / 7000;
+                if (progress &lt; 0.1) return 50 + progress * 200; // Start
+                if (progress &lt; 0.3) return 250 + Math.sin(progress * Math.PI * 2) * 20; // Straights
+                // Simplified sinusoidal + noise for realism
+                return 180 + Math.sin(d / 200) * 60 + (Math.random() - 0.5) * 20;
+            });
+            const throttle = lapDistance.map(d =&gt; {
+                return Math.max(0, 80 + Math.sin(d / 150) * 20 * (Math.random() > 0.3 ? 1 : 0));
+            });
+            const brake = lapDistance.map(d =&gt; {
+                // Braking into corners
+                return (Math.random() > 0.85 ? Math.random() * 100 : 0);
+            });
+            const lapTimes = [90567, 90234, 90123, 90345]; // ms, ~1:30
+
+            return { lapDistance, speed, throttle, brake, lapTimes };
+        }
+
+        let lapChart, speedChart, telemetryChart;
+
+        function initCharts(data) {
+            // Lap Times
+            const ctxLap = document.getElementById('lapChart').getContext('2d');
+            if (lapChart) lapChart.destroy();
+            lapChart = new Chart(ctxLap, {
+                type: 'bar',
+                data: {
+                    labels: data.lapTimes.map((_, i) =&gt; `Lap ${i+1}`),
+                    datasets: [{
+                        label: 'Lap Time (ms)',
+                        data: data.lapTimes,
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: { display: true, text: 'Time (ms)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Speed
+            const ctxSpeed = document.getElementById('speedChart').getContext('2d');
+            if (speedChart) speedChart.destroy();
+            speedChart = new Chart(ctxSpeed, {
+                type: 'line',
+                data: {
+                    labels: data.lapDistance.map(d =&gt; (d/1000).toFixed(1)),
+                    datasets: [{
+                        label: 'Speed (km/h)',
+                        data: data.speed,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Distance (km)' } },
+                        y: { title: { display: true, text: 'Speed (km/h)' }, min: 0, max: 300 }
+                    }
+                }
+            });
+
+            // Throttle/Brake
+            const ctxTele = document.getElementById('telemetryChart').getContext('2d');
+            if (telemetryChart) telemetryChart.destroy();
+            telemetryChart = new Chart(ctxTele, {
+                type: 'line',
+                data: {
+                    labels: data.lapDistance.map(d =&gt; (d/1000).toFixed(1)),
+                    datasets: [
+                        {
+                            label: 'Throttle (%)',
+                            data: data.throttle,
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Brake (%)',
+                            data: data.brake,
+                            borderColor: '#EF4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Distance (km)' } },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Input (%)' },
+                            min: 0,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Dark mode toggle
+        const html = document.documentElement;
+        const toggleBtn = document.getElementById('darkToggle');
+        const sunIcon = document.getElementById('sunIcon');
+
+        toggleBtn.addEventListener('click', () =&gt; {
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            sunIcon.textContent = isDark ? '☀️' : '🌙';
+            toggleBtn.innerHTML = `&lt;span id=&quot;sunIcon&quot;&gt;${sunIcon.textContent}&lt;/span&gt; ${isDark ? 'Light' : 'Dark'} Mode`;
+        });
+
+        // Load preset
+        document.getElementById('loadPreset').addEventListener('click', () =&gt; {
+            const data = generateBMW4Data();
+            initCharts(data);
+            document.querySelector('.text-sm').textContent = `BMW M4 GT3 | Spa | Best: ${(Math.min(...data.lapTimes)/1000).toFixed(3)}s | Loaded!`;
+        });
+
+        // Auto load on start
+        window.addEventListener('load', () =&gt; {
+            const data = generateBMW4Data();
+            initCharts(data);
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;

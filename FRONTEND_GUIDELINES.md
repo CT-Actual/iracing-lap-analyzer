@@ -1,0 +1,1 @@
+# Frontend Guidelines&#10;- Use Tailwind CSS classes.&#10;- Components: Header, Chart cards.&#10;- Responsive: mobile-first.&#10;- Dark mode support.

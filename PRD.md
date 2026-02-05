@@ -1,0 +1,1 @@
+# iRacing Lap Analyzer Dashboard&#10;&#10;Clean UI with lap time charts, telemetry graphs (speed, throttle, brake), dark mode toggle, BMW M4 preset. Responsive design.

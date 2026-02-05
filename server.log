@@ -1,0 +1,11 @@
+ INFO  Accepting connections at http://localhost:8081
+ HTTP  05/02/2026 16:34:35 ::1 HEAD /index.html
+ HTTP  05/02/2026 16:34:35 ::1 Returned 301 in 14 ms
+ HTTP  05/02/2026 16:36:01 192.168.1.32 GET /
+ HTTP  05/02/2026 16:36:01 192.168.1.32 Returned 200 in 9 ms
+ HTTP  05/02/2026 16:36:01 192.168.1.32 GET /favicon.ico
+ HTTP  05/02/2026 16:36:01 192.168.1.32 Returned 200 in 2 ms
+ HTTP  05/02/2026 16:38:25 192.168.1.32 GET /
+ HTTP  05/02/2026 16:38:25 192.168.1.32 Returned 304 in 2 ms
+ HTTP  05/02/2026 16:38:25 192.168.1.32 GET /favicon.ico
+ HTTP  05/02/2026 16:38:25 192.168.1.32 Returned 304 in 2 ms

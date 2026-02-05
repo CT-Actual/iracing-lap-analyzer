@@ -1,0 +1,1 @@
+Vanilla HTML/JS/CSS + Chart.js CDN + Tailwind CSS CDN

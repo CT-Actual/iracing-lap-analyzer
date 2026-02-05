@@ -1,0 +1,1 @@
+# App Flow&#10;1. Load dashboard.&#10;2. Toggle dark mode.&#10;3. Load BMW M4 preset data.&#10;4. View lap time chart and telemetry graphs (speed, throttle, brake).

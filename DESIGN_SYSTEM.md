@@ -1,0 +1,1 @@
+# Design System&#10;Dark/Light mode. Clean, modern. Tailwind defaults. BMW M4 theme colors: blue/red accents.
